@@ -1,0 +1,22 @@
+{
+  "n_samples": 12000,
+  "n_train": 9600,
+  "n_test": 2400,
+  "irrigation": {
+    "mae_mm": 1.4581657259059815,
+    "r2": 0.9928308042409625,
+    "irrigate_decision_accuracy": 0.9691666666666666,
+    "irrigate_decision_f1": 0.9752342704149933,
+    "baseline_mae_mm": 21.05457357456599
+  },
+  "disease": {
+    "accuracy": 0.9083333333333333,
+    "macro_f1": 0.9062864822811996,
+    "class_share": [
+      0.38433333333333336,
+      0.2970833333333333,
+      0.31858333333333333
+    ]
+  }
+}
+Saved models + metrics to models/

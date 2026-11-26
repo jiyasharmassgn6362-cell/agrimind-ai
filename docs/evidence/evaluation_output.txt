@@ -1,0 +1,21 @@
+{
+  "seasons": 10,
+  "days": 90,
+  "fixed_schedule": {
+    "irrigation_mm": 1840.0,
+    "drained_mm": 641.7502522778489,
+    "stress_zone_days": 0.0
+  },
+  "sensor_threshold": {
+    "irrigation_mm": 934.6570540634217,
+    "drained_mm": 3.5237602679362197,
+    "stress_zone_days": 0.0
+  },
+  "agrimind": {
+    "irrigation_mm": 1004.0466540630971,
+    "drained_mm": 5.063454262925217,
+    "stress_zone_days": 0.0
+  },
+  "water_saved_vs_fixed_schedule_pct": 45.4322470617882,
+  "water_saved_vs_sensor_threshold_pct": -7.424070646875674
+}

@@ -1,0 +1,24 @@
+erDiagram
+  ZONE ||--o{ READING : produces
+  CROP ||--o{ ZONE : "grown in"
+  ZONE { string zone_id PK
+    string name
+    string crop FK
+    float area_ha }
+  CROP { string name PK
+    float kc
+    float root_depth_mm
+    float target_moisture
+    float stress_moisture }
+  READING { int id PK
+    string zone_id FK
+    int day
+    float soil_moisture
+    float air_temp
+    float humidity
+    float rain_24h
+    float forecast_rain_24h
+    float leaf_wetness_hrs
+    float ndvi
+    float irrigation_mm
+    string source }

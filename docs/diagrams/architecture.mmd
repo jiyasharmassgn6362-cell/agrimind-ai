@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph FIELD["Field layer (sensing)"]
+    S1["Soil moisture / temp sensors"]
+    S2["Leaf wetness + air T/RH"]
+    S3["Drone / satellite NDVI"]
+  end
+  subgraph EDGE["Gateway"]
+    G["ESP32 / LoRa gateway<br/>POST /api/readings"]
+  end
+  W["Weather forecast feed"]
+  subgraph CORE["AgriMind core (Flask)"]
+    V["Input validation"]
+    DB[("SQLite readings store")]
+    M1["Irrigation model<br/>Gradient Boosting"]
+    M2["Disease-risk model<br/>Random Forest"]
+    N["NDVI stress-patch analysis<br/>threshold + connected components"]
+    R["Recommendation engine"]
+  end
+  UI["Web dashboard<br/>zones, charts, NDVI map, actions"]
+  F["Farmer takes action<br/>irrigate / skip / scout"]
+  S1 & S2 --> G --> V
+  S3 --> N
+  W --> V
+  V --> DB --> M1 & M2 & N
+  M1 & M2 & N --> R --> UI --> F
+  F -. "applied irrigation logged" .-> DB

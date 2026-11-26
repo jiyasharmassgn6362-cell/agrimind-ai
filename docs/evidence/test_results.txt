@@ -1,0 +1,33 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/agrimind-ai
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 24 items
+
+tests/test_agrimind.py::test_need_rises_as_soil_dries PASSED             [  4%]
+tests/test_agrimind.py::test_forecast_rain_reduces_need PASSED           [  8%]
+tests/test_agrimind.py::test_need_is_bounded PASSED                      [ 12%]
+tests/test_agrimind.py::test_disease_risk_higher_when_wet_and_humid PASSED [ 16%]
+tests/test_agrimind.py::test_training_data_shape_and_balance PASSED      [ 20%]
+tests/test_agrimind.py::test_simulator_is_deterministic PASSED           [ 25%]
+tests/test_agrimind.py::test_weather_ranges PASSED                       [ 29%]
+tests/test_agrimind.py::test_overirrigation_drains_water PASSED          [ 33%]
+tests/test_agrimind.py::test_model_tracks_physics PASSED                 [ 37%]
+tests/test_agrimind.py::test_disease_model_flags_wet_humid PASSED        [ 41%]
+tests/test_agrimind.py::test_engine_recommends_irrigation_for_dry_soil PASSED [ 45%]
+tests/test_agrimind.py::test_engine_skips_when_rain_forecast PASSED      [ 50%]
+tests/test_agrimind.py::test_ai_uses_less_water_than_calendar PASSED     [ 54%]
+tests/test_agrimind.py::test_ndvi_flags_stress_patches PASSED            [ 58%]
+tests/test_agrimind.py::test_state_endpoint PASSED                       [ 62%]
+tests/test_agrimind.py::test_ingest_valid_reading PASSED                 [ 66%]
+tests/test_agrimind.py::test_ingest_rejects_bad_input[body0-missing] PASSED [ 70%]
+tests/test_agrimind.py::test_ingest_rejects_bad_input[body1-unknown zone] PASSED [ 75%]
+tests/test_agrimind.py::test_ingest_rejects_bad_input[body2-outside] PASSED [ 79%]
+tests/test_agrimind.py::test_ingest_rejects_bad_input[body3-must be] PASSED [ 83%]
+tests/test_agrimind.py::test_validate_reading_fills_defaults PASSED      [ 87%]
+tests/test_agrimind.py::test_step_and_history PASSED                     [ 91%]
+tests/test_agrimind.py::test_ndvi_endpoint PASSED                        [ 95%]
+tests/test_agrimind.py::test_dashboard_served PASSED                     [100%]
+
+============================== 24 passed in 1.75s ==============================

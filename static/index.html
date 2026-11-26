@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriMind AI Dashboard</title>
+<style>
+:root{
+  --bg:#f3f5f1; --card:#ffffff; --ink:#1d2a24; --mute:#66756c; --line:#dde3dc;
+  --green:#2f7d4f; --green-d:#1f5a37; --teal:#2a7f8f; --amber:#c98a12; --red:#c0392b; --slate:#8aa0b4;
+  --chip-low:#e3f2e8; --chip-med:#fbf0d6; --chip-high:#f9dcd8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121a16;--card:#1a2420;--ink:#e6efe9;--mute:#98a99f;--line:#2a3830;--chip-low:#1f3a2b;--chip-med:#3d3216;--chip-high:#47231f}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 24px;background:var(--green-d);color:#fff}
+header h1{margin:0;font-size:20px;letter-spacing:.2px}
+header h1 small{font-weight:400;opacity:.8;margin-left:8px;font-size:13px}
+.badge{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-size:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:#fff;color:var(--green-d);font-weight:600}
+button.ghost{background:rgba(255,255,255,.16);color:#fff}
+button:hover{filter:brightness(.95)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.zone{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.zone.sel{border-color:var(--green);box-shadow:0 0 0 2px rgba(47,125,79,.25)}
+.zone h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.zone h3 span{font-size:12px;color:var(--mute);font-weight:400}
+.rec{margin:10px 0 6px;font-weight:700;font-size:17px}
+.rec.irr{color:var(--teal)} .rec.skip{color:var(--green)} .rec.none{color:var(--mute)}
+.meter{height:8px;border-radius:6px;background:var(--line);position:relative;overflow:hidden;margin:6px 0 2px}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:6px}
+.row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.chip.low{background:var(--chip-low);color:var(--green-d)} .chip.medium{background:var(--chip-med);color:#8a5d00} .chip.high{background:var(--chip-high);color:#a02a1f}
+@media (prefers-color-scheme: dark){.chip.low{color:#8fe0ae}.chip.medium{color:#f0c46a}.chip.high{color:#ff9d92}}
+.detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:820px){.detail{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 8px}
+canvas{width:100%;display:block}
+.act{border-left:4px solid var(--slate);padding:6px 10px;margin:8px 0;background:rgba(0,0,0,.02);border-radius:0 8px 8px 0}
+.act.high{border-color:var(--red)} .act.normal{border-color:var(--teal)}
+.act b{display:block} .act span{font-size:13px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+.note{font-size:12.5px;color:var(--mute);margin-top:14px}
+.bars .b{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.bars .b label{width:120px;flex:none;color:var(--mute)} .bars .b div{height:14px;border-radius:4px;flex:none}
+.bars .b em{font-style:normal;font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>AgriMind AI <small>Precision agriculture assistant</small></h1>
+  <div class="controls">
+    <span class="badge" id="day">Day –</span>
+    <span class="badge">Simulated farm data</span>
+    <button id="step">Advance 1 day ▶</button>
+    <button class="ghost" id="dry">Inject dry spell (Zone C)</button>
+    <button class="ghost" id="humid">Inject humid spell (Zone A)</button>
+  </div>
+</header>
+<main>
+  <div class="grid" id="zones"></div>
+  <div class="detail">
+    <div class="card">
+      <h2 id="chartTitle">Soil moisture</h2>
+      <canvas id="chart" height="250"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--teal)"></i>Soil moisture %</span>
+        <span><i style="background:var(--green)"></i>Target</span>
+        <span><i style="background:var(--red)"></i>Stress limit</span>
+        <span><i style="background:var(--slate);height:8px"></i>Irrigation applied</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Recommended actions</h2>
+      <div id="actions"></div>
+    </div>
+  </div>
+  <div class="detail">
+    <div class="card">
+      <h2>Crop-health map (NDVI)</h2>
+      <canvas id="ndvi" height="260"></canvas>
+      <div class="legend"><span>Low NDVI (stressed)</span><span>→</span><span>High NDVI (healthy)</span><span id="ndviInfo"></span></div>
+    </div>
+    <div class="card">
+      <h2>Water use: 90-day simulated season</h2>
+      <div class="bars" id="eval"></div>
+      <p class="note">Averages over 10 unseen simulated seasons, 4 zones. Simulation, not field data.</p>
+    </div>
+  </div>
+  <p class="note">Prototype build: sensor readings, weather and imagery are simulated until hardware is deployed. API: <code>POST /api/readings</code>.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let state = null, sel = 'A';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const j = (u, o) => fetch(u, o).then(r => r.json());
+
+async function refresh() {
+  state = await j('/api/state');
+  $('#day').textContent = `Day ${state.day} / ${state.season_days}`;
+  renderZones(); await renderDetail();
+}
+function renderZones() {
+  $('#zones').innerHTML = state.zones.map(z => {
+    const a = z.actions[0], r = z.reading;
+    const cls = a.type === 'irrigate' ? 'irr' : a.type;
+    return `<div class="card zone ${z.zone_id === sel ? 'sel' : ''}" data-z="${z.zone_id}">
+      <h3>Zone ${z.zone_id} · ${z.zone_name}<span>${z.crop} · ${z.area_ha} ha</span></h3>
+      <div class="rec ${cls}">${a.title}</div>
+      <div class="row"><span>Soil moisture</span><span>${r.soil_moisture.toFixed(1)}%</span></div>
+      <div class="meter"><i style="width:${Math.min(100, r.soil_moisture / 40 * 100)}%"></i></div>
+      <div class="row" style="margin-top:8px"><span>Disease risk</span><span class="chip ${z.disease_risk}">${z.disease_risk}</span></div>
+      <div class="row" style="margin-top:6px"><span>NDVI ${z.ndvi.mean}</span><span>${z.ndvi.stressed_pct}% stressed</span></div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.zone').forEach(e => e.onclick = () => { sel = e.dataset.z; renderZones(); renderDetail(); });
+}
+async function renderDetail() {
+  const z = state.zones.find(x => x.zone_id === sel);
+  $('#chartTitle').textContent = `Zone ${z.zone_id} (${z.crop}) – soil moisture & irrigation`;
+  $('#actions').innerHTML = z.actions.map(a => `<div class="act ${a.priority}"><b>${a.title}</b><span>${a.reason}</span></div>`).join('');
+  const h = await j('/api/history/' + sel);
+  drawChart(h);
+  const n = await j('/api/ndvi/' + sel);
+  drawNdvi(n);
+}
+function drawChart(h) {
+  const c = $('#chart'), dpr = devicePixelRatio || 1, W = c.clientWidth, H = 250;
+  c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+  g.clearRect(0, 0, W, H);
+  const pad = {l: 34, r: 8, t: 10, b: 22}, d = h.history, n = d.length;
+  const x = i => pad.l + (W - pad.l - pad.r) * (n === 1 ? 0.5 : i / (n - 1));
+  const y = v => pad.t + (H - pad.t - pad.b) * (1 - v / 45);
+  g.font = '11px system-ui'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line'); g.lineWidth = 1;
+  for (let v = 0; v <= 40; v += 10) { g.beginPath(); g.moveTo(pad.l, y(v)); g.lineTo(W - pad.r, y(v)); g.stroke(); g.fillText(v, 8, y(v) + 4); }
+  d.forEach((p, i) => { if (p.irrigation_mm > 0) { g.fillStyle = css('--slate'); const bh = p.irrigation_mm / 60 * (H - pad.t - pad.b); g.fillRect(x(i) - 3, H - pad.b - bh, 6, bh); } });
+  g.setLineDash([5, 4]); g.lineWidth = 1.5;
+  g.strokeStyle = css('--green'); g.beginPath(); g.moveTo(pad.l, y(h.target)); g.lineTo(W - pad.r, y(h.target)); g.stroke();
+  g.strokeStyle = css('--red'); g.beginPath(); g.moveTo(pad.l, y(h.stress)); g.lineTo(W - pad.r, y(h.stress)); g.stroke();
+  g.setLineDash([]); g.strokeStyle = css('--teal'); g.lineWidth = 2.5; g.beginPath();
+  d.forEach((p, i) => i ? g.lineTo(x(i), y(p.soil_moisture)) : g.moveTo(x(i), y(p.soil_moisture))); g.stroke();
+  g.fillStyle = css('--mute'); g.fillText('day ' + d[0].day, pad.l, H - 6); g.fillText('day ' + d[n - 1].day, W - 48, H - 6);
+}
+function ramp(t) { // red -> amber -> green
+  const s = [[192, 57, 43], [225, 170, 40], [60, 150, 80]], k = t < .5 ? 0 : 1, u = t < .5 ? t * 2 : (t - .5) * 2;
+  return s[k].map((v, i) => Math.round(v + (s[k + 1][i] - v) * u));
+}
+function drawNdvi(n) {
+  const c = $('#ndvi'), dpr = devicePixelRatio || 1, W = c.clientWidth, H = 260;
+  c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const N = n.grid.length, s = Math.min(W, H) / N, ox = (W - s * N) / 2;
+  n.grid.forEach((row, i) => row.forEach((v, k) => {
+    const t = Math.min(1, Math.max(0, (v - 0.2) / 0.65)); g.fillStyle = `rgb(${ramp(t)})`; g.fillRect(ox + k * s, i * s, s + .5, s + .5);
+  }));
+  g.strokeStyle = '#fff'; g.lineWidth = 2;
+  n.patches.forEach(p => { g.beginPath(); g.arc(ox + (p.col + .5) * s, (p.row + .5) * s, Math.sqrt(p.cells) * s * .7, 0, 7); g.stroke(); });
+  $('#ndviInfo').textContent = `${n.patches.length} patch(es) flagged`;
+}
+async function renderEval() {
+  const e = await j('/api/evaluation'), mx = e.fixed_schedule.irrigation_mm;
+  const row = (l, v, col) => `<div class="b"><label>${l}</label><div style="width:${v / mx * 45}%;background:${col}"></div><em>${Math.round(v)} mm</em></div>`;
+  $('#eval').innerHTML = row('Fixed calendar', e.fixed_schedule.irrigation_mm, css('--slate')) +
+    row('Sensor threshold', e.sensor_threshold.irrigation_mm, css('--teal')) +
+    row('AgriMind AI', e.agrimind.irrigation_mm, css('--green')) +
+    `<p class="note">AgriMind used <b>${e.water_saved_vs_fixed_schedule_pct.toFixed(0)}%</b> less water than the calendar schedule, with no extra crop-stress days. Drainage waste: ${Math.round(e.fixed_schedule.drained_mm)} mm vs ${Math.round(e.agrimind.drained_mm)} mm.</p>`;
+}
+const post = (u, b) => j(u, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)});
+$('#step').onclick = async () => { await post('/api/simulate/step'); refresh(); };
+$('#dry').onclick = async () => { sel = 'C'; await post('/api/readings', {zone_id: 'C', day: state.day, soil_moisture: 17, air_temp: 34, temp_range: 14, humidity: 38, wind: 5, forecast_rain_24h: 0, growth_stage: .45}); refresh(); };
+$('#humid').onclick = async () => { sel = 'A'; await post('/api/readings', {zone_id: 'A', day: state.day, soil_moisture: 33, air_temp: 23, humidity: 94, rain_24h: 12, leaf_wetness_hrs: 14, ndvi_drop: .09, growth_stage: .5}); refresh(); };
+addEventListener('resize', () => state && renderDetail());
+refresh(); renderEval();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph NOW["Milestone 2: implemented"]
+    A1["Simulator<br/>(stands in for sensors)"] --> A2["Flask API + models"] --> A3["Browser dashboard"]
+  end
+  subgraph NEXT["Milestone 3: planned"]
+    B1["ESP32 + capacitive soil probes<br/>LoRa / Wi-Fi"] --> B2["Cloud or farm-edge server"] --> B3["Mobile-friendly dashboard + SMS/WhatsApp alerts"]
+    B4["Open-Meteo forecast API"] --> B2
+    B5["Drone / Sentinel-2 NDVI"] --> B2
+  end
+  NOW -. "swap simulator for real feeds" .-> NEXT

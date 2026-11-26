@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant GW as IoT gateway
+  participant API as Flask API
+  participant DB as SQLite
+  participant ML as ML models
+  participant ENG as Engine
+  participant UI as Dashboard
+  GW->>API: POST /api/readings (zone, moisture, T, RH...)
+  API->>API: validate ranges, fill defaults
+  API->>DB: INSERT reading
+  API->>ENG: analyse(reading)
+  ENG->>ML: irrigation_mm, disease_proba
+  ML-->>ENG: 18 mm, risk=low
+  ENG->>ENG: NDVI patch analysis + rules
+  ENG-->>API: actions with reasons
+  API-->>GW: 201 + analysis
+  UI->>API: GET /api/state (poll / on click)
+  API-->>UI: zones, actions, NDVI summary

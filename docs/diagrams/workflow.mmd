@@ -1,0 +1,19 @@
+flowchart TD
+  A([Start of day]) --> B[Collect sensor readings + forecast]
+  B --> C{Reading valid?}
+  C -- no --> X[Reject with error message] --> B
+  C -- yes --> D[Store reading]
+  D --> E[Predict irrigation need mm]
+  D --> F[Predict disease risk low/med/high]
+  D --> G[Analyse NDVI raster for stress patches]
+  E --> H{Need >= 8 mm?}
+  H -- yes --> I[Action: Irrigate N mm, duration, urgency]
+  H -- no --> J{Rain forecast >= 5 mm?}
+  J -- yes --> K[Action: Skip irrigation]
+  J -- no --> L[Action: No irrigation needed]
+  F --> M{Risk medium/high?}
+  M -- yes --> N[Action: scout crop, avoid evening irrigation]
+  G --> O{Stressed area >= 3%?}
+  O -- yes --> P[Action: inspect flagged patches]
+  I & K & L & N & P --> Q[Show on dashboard]
+  Q --> R[Farmer acts, irrigation logged] --> A
