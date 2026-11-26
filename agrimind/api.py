@@ -61,7 +61,7 @@ def validate_reading(body: dict) -> tuple[dict | None, str | None]:
     return r, None
 
 
-def create_app(db_path: str = ":memory:", warm_days: int = 30, engine: Engine | None = None) -> Flask:
+def create_app(db_path: str = ":memory:", warm_days: int = 1, engine: Engine | None = None) -> Flask:
     app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="/static")
     engine = engine or Engine()
     store = Store(db_path)
